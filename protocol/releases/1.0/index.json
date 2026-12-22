@@ -1,0 +1,29 @@
+{
+  "inputs": {
+    "policies/1.0.json": "493413fab48424effa9b9ea9a19c6a65d49aad5593504ad75f5cd84beb296b36",
+    "policies/1.0.md": "02ad33c0e54fcaf24b3ef858066349745f6c39c7bc5b72f58cac680fee021879",
+    "prompts/cities/pune/1.0.json": "b856ca1c2c1b6bba9492a249209e1ba0a22bcce5e4d12e1cc37ddc684e2c1565",
+    "prompts/cities/pune/1.0.txt": "e476415267be4d4adc1a8757af3465d75816a7bd26a385026d416fb7b1713a14",
+    "prompts/master/1.0.txt": "5bbaba7871406abf16022d0c1e4e278648fc3dc78a4f496a03c9eec9cd7b1cd8",
+    "prompts/tracks/blender-1.0.txt": "967fe9b43563292a9efe297cf6f7188d58699e53e3ed7aac4a11cedc89525a4b",
+    "prompts/tracks/threejs-1.0.txt": "c1d9ee9b893f59e79845a65a38974573934271bf0631fc1ff3ed00928ac75378"
+  },
+  "prompts": {
+    "pune/blender.txt": "02b211466dcd3cc5ee45e7c20dbc903e00a58a596f7b12012fd44d77efb62546",
+    "pune/threejs.txt": "02a90070bdbb38f455c0ddea06f819fc136b249b167c7eeb3c4b48ea7fcdcddb"
+  },
+  "spec": {
+    "change": "Initial approved Pune instructions for both independent research tracks.",
+    "cities": {
+      "pune": "1.0"
+    },
+    "master": "1.0",
+    "policy": "1.0",
+    "published_at": "2026-12-22T16:29:42Z",
+    "release": "1.0",
+    "tracks": {
+      "blender": "1.0",
+      "threejs": "1.0"
+    }
+  }
+}

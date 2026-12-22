@@ -1,0 +1,1 @@
+Track 1 — Three.js only. Create the vehicle geometry procedurally in Three.js code. Do not use Blender or any other external 3D modeling or mesh generation tool.

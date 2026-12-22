@@ -1,0 +1,1 @@
+Track 2 — Three.js + Blender. Model the vehicle in Blender, export it as a GLB and load that GLB into Three.js. Include the editable rickshaw.blend with its dependencies packed and the exported scene/rickshaw.glb. Capture the film in Three.js.

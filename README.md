@@ -1,0 +1,47 @@
+# RickshawBench
+
+How convincingly can an AI coding agent build a passenger auto-rickshaw that someone in Pune would recognize?
+
+[Website](https://rickshawbench.com) · [Evaluation protocol](protocol/policies/1.1.md) · [Exact Three.js prompt](protocol/releases/1.1/pune/threejs.txt) · [Exact Blender prompt](protocol/releases/1.1/pune/blender.txt) · [Release manifest](protocol/releases/1.1/index.json)
+
+Each run begins with the same city brief and master instructions. The last paragraph assigns the tools. Agents research real vehicles independently, build their own geometry, direct the camera and submit a silent 30-second MP4. Each model and agent pairing has three independent attempts per track. Failed attempts stay in the record.
+
+| Track | Vehicle | Final capture |
+| --- | --- | --- |
+| Three.js | Procedural geometry in JavaScript | Three.js with GPU acceleration |
+| Three.js + Blender | Packed Blender project exported to GLB | Three.js with GPU acceleration |
+
+Prompt 1.1 uses a plain light gray background. Agents choose lighting, the optional unmarked floor finish, framing, movement and cuts. The [studio](runner/studio.js) checks the background and scene hierarchy. Human review still matters for authenticity, scenery hidden in the geometry, rights and anonymity. The historical [1.0 prompts](protocol/releases/1.0) remain available for comparison.
+
+## Verify the inputs
+
+Use Python 3.11 or later and uv. These commands exercise synthetic records and print the exact task text. They make no model calls.
+
+```sh
+uv sync --frozen
+uv run --frozen python -m benchmark check
+uv run --frozen python -m unittest
+uv run --frozen python -m benchmark prompt --release 1.1 --track threejs
+uv run --frozen python -m benchmark prompt --release 1.1 --track blender
+```
+
+[Prompt assembly](benchmark/revisions.py) checks the archived text byte for byte. [Attempt validation](benchmark/attempts.py) checks provenance, time limits, required files and usage. [Film validation](benchmark/film.py) checks every decoded frame and presentation timestamp. A valid file has exactly one silent H.264 video stream, 1920 × 1080 pixels and 900 frames at 30 fps. Missing token counts remain unknown.
+
+## Rehearse both tracks
+
+Use Node 26, Docker and a dedicated test machine. The Metal rehearsal requires an Apple silicon Mac with Google Chrome installed under Applications. Run the synthetic tests only on reviewed code. The images run Blender, FFmpeg and the software reference checks in disposable containers. The GPU path streams frames from a clean, offline Chromium sandbox to a networkless encoder. A software GPU fails the hardware check.
+
+```sh
+npm ci --ignore-scripts
+sh runner/build.sh
+RB_DOCKER_TESTS=1 uv run --frozen python -m unittest tests.test_runner_docker
+RB_GPU_TESTS=1 uv run --frozen python -m unittest tests.test_gpu
+```
+
+Record the exact git commit, browser build, GPU and image digests for a cohort. Chrome updates and rebuilt container images may change results. Reproducing the checks does not guarantee bit-identical pixels across different machines. Keep hardware and software constant within a cohort.
+
+## What is here
+
+The [runner](benchmark/runner.py), [research broker](benchmark/research.py), [tool interface](benchmark/pilot_tools.py), [GPU capture](benchmark/gpu.py), [Blender export](runner/tools/export.py), [fixtures](runner/fixture) and [record schema](protocol/schema/attempt-v1.json) are public. The [versioning guide](protocol/README.md) explains how future challenges retain their earlier inputs.
+
+The fixtures are synthetic test data. They are never eligible for rankings. Account sign-in, scheduling, unpublished artifacts and moderation stay outside this repository. A mechanical pass alone does not publish an attempt or give it a score.

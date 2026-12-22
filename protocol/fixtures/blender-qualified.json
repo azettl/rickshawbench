@@ -1,0 +1,122 @@
+{
+  "artifacts": [
+    {
+      "bytes": 4096,
+      "kind": "source",
+      "sha256": "9dae7e6f0ae40e3edc5c1ffe95629974bec9edf8e8b83157022728aa4a846bad"
+    },
+    {
+      "bytes": 8192,
+      "kind": "readme",
+      "sha256": "1e060b0286acff3def81df19b09d4194e1c65d527aec7bd5289cd3b7735ed64d"
+    },
+    {
+      "bytes": 12288,
+      "kind": "rights",
+      "sha256": "6ce4dc5671ad5644afe324d65ece3edd2b77af7a79de10b543b865ee4b6ee810"
+    },
+    {
+      "bytes": 16384,
+      "kind": "mp4",
+      "sha256": "c3dea88b7660c683bead12d52faed28530098b05fcf19c85af8927440405fd32"
+    },
+    {
+      "bytes": 20480,
+      "kind": "blend",
+      "sha256": "09c7758ba28e018373f0eaa886eb6e845e963228cd4e4b81c6e04ca8f8b18867"
+    },
+    {
+      "bytes": 24576,
+      "kind": "glb",
+      "sha256": "77f3978ca34341bcfb4bede768be44b8e002076ea2bc43df6542969bfe76575e"
+    }
+  ],
+  "attempt_id": "example-blender-1",
+  "duration_ms": 60000,
+  "environment": {
+    "architecture": "x86_64",
+    "blender": "fixture-b1",
+    "browser": "fixture-browser",
+    "encoder": "fixture-encoder",
+    "image_sha256": "9fce09751162e97a3859d42ada4b535486116ba7c3fc79471b103eb6a4f9128f",
+    "os": "linux",
+    "threejs": "fixture-r1",
+    "tools": [
+      "web",
+      "editor",
+      "browser",
+      "ffmpeg",
+      "blender"
+    ]
+  },
+  "events": [
+    {
+      "at": "2026-12-23T00:00:00Z",
+      "state": "queued"
+    },
+    {
+      "at": "2026-12-23T00:01:00Z",
+      "state": "running"
+    },
+    {
+      "at": "2026-12-23T00:02:00Z",
+      "state": "submitted"
+    },
+    {
+      "at": "2026-12-23T00:03:00Z",
+      "state": "qualified"
+    }
+  ],
+  "evidence": {
+    "blender_operations": 11,
+    "research_sources": 3,
+    "tool_log_sha256": "c90173a8d5019cc5495355bc625bac2865c87968f026ab2e411a0d55f58df3db"
+  },
+  "model": {
+    "agent": "mock",
+    "agent_version": "1.0",
+    "provider": "example",
+    "settings": {
+      "reasoning": "standard",
+      "seed": null,
+      "seed_missing": "unsupported",
+      "temperature": 0.5
+    },
+    "snapshot": "synthetic-v1"
+  },
+  "prompt": {
+    "brief": "1.0",
+    "city": "pune",
+    "master": "1.0",
+    "policy": "1.0",
+    "release": "1.0",
+    "sha256": "02b211466dcd3cc5ee45e7c20dbc903e00a58a596f7b12012fd44d77efb62546",
+    "tools": "1.0",
+    "track": "blender"
+  },
+  "repeat": 1,
+  "replaces": null,
+  "retry_reason": null,
+  "schema_version": 1,
+  "slot_id": "slot-example-blender-1",
+  "usage": {
+    "input_tokens": {
+      "count": 3000,
+      "missing": null
+    },
+    "output_includes_reasoning": true,
+    "output_tokens": {
+      "count": 1500,
+      "missing": null
+    },
+    "reasoning_tokens": {
+      "count": 500,
+      "missing": null
+    },
+    "source": "provider"
+  },
+  "validation": {
+    "reason": null,
+    "version": "1.0"
+  }
+}

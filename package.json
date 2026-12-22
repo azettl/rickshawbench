@@ -1,0 +1,9 @@
+{
+  "name": "rickshawbench-harness",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "three": "0.188.0",
+    "playwright-core": "1.66.1"
+  }
+}

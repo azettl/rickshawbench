@@ -1,0 +1,29 @@
+{
+  "inputs": {
+    "policies/1.1.json": "493413fab48424effa9b9ea9a19c6a65d49aad5593504ad75f5cd84beb296b36",
+    "policies/1.1.md": "296d2bfb7ab981207161ff67fcf25f31f4b0ddb1ad514393bdcb98aef8fae6c1",
+    "prompts/cities/pune/1.0.json": "b856ca1c2c1b6bba9492a249209e1ba0a22bcce5e4d12e1cc37ddc684e2c1565",
+    "prompts/cities/pune/1.0.txt": "e476415267be4d4adc1a8757af3465d75816a7bd26a385026d416fb7b1713a14",
+    "prompts/master/1.1.txt": "4220fcf2903813c9f7166e82d2e736cafb545b7d7f61290ffffea36e10e3eedb",
+    "prompts/tracks/blender-1.0.txt": "967fe9b43563292a9efe297cf6f7188d58699e53e3ed7aac4a11cedc89525a4b",
+    "prompts/tracks/threejs-1.0.txt": "c1d9ee9b893f59e79845a65a38974573934271bf0631fc1ff3ed00928ac75378"
+  },
+  "prompts": {
+    "pune/blender.txt": "25cf343dc8c79543e9d5ee35d463151300c7f260d39bc5bc2e4b9eab8e91e794",
+    "pune/threejs.txt": "65ad7bce01d40ae97a6c7cd6eafd9fe38bf2062de37de2595d3cc7687d691534"
+  },
+  "spec": {
+    "change": "Plain light gray background with agent-directed lighting and an optional unmarked floor. Hardware-accelerated capture for both tracks.",
+    "cities": {
+      "pune": "1.0"
+    },
+    "master": "1.1",
+    "policy": "1.1",
+    "published_at": "2026-12-22T21:53:34Z",
+    "release": "1.1",
+    "tracks": {
+      "blender": "1.0",
+      "threejs": "1.0"
+    }
+  }
+}

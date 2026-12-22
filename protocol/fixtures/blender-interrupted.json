@@ -1,0 +1,87 @@
+{
+  "artifacts": [],
+  "attempt_id": "example-blender-3",
+  "duration_ms": 60000,
+  "environment": {
+    "architecture": "x86_64",
+    "blender": "fixture-b1",
+    "browser": "fixture-browser",
+    "encoder": "fixture-encoder",
+    "image_sha256": "808fb6843fefd344f776127e0e2a296f21bd3954ed2c364360707083477d5fb8",
+    "os": "linux",
+    "threejs": "fixture-r1",
+    "tools": [
+      "web",
+      "editor",
+      "browser",
+      "ffmpeg",
+      "blender"
+    ]
+  },
+  "events": [
+    {
+      "at": "2026-12-23T00:00:00Z",
+      "state": "queued"
+    },
+    {
+      "at": "2026-12-23T00:01:00Z",
+      "state": "running"
+    },
+    {
+      "at": "2026-12-23T00:02:00Z",
+      "state": "interrupted"
+    }
+  ],
+  "evidence": {
+    "blender_operations": 0,
+    "research_sources": 0,
+    "tool_log_sha256": "f4e62916fe57edd27947ef663c1b8631359a1a7e1c7da3fef2fd016bcf13622d"
+  },
+  "model": {
+    "agent": "mock",
+    "agent_version": "1.0",
+    "provider": "example",
+    "settings": {
+      "reasoning": "standard",
+      "seed": null,
+      "seed_missing": "unsupported",
+      "temperature": 0.5
+    },
+    "snapshot": "synthetic-v1"
+  },
+  "prompt": {
+    "brief": "1.0",
+    "city": "pune",
+    "master": "1.0",
+    "policy": "1.0",
+    "release": "1.0",
+    "sha256": "02b211466dcd3cc5ee45e7c20dbc903e00a58a596f7b12012fd44d77efb62546",
+    "tools": "1.0",
+    "track": "blender"
+  },
+  "repeat": 3,
+  "replaces": null,
+  "retry_reason": null,
+  "schema_version": 1,
+  "slot_id": "slot-example-blender-3",
+  "usage": {
+    "input_tokens": {
+      "count": null,
+      "missing": "unreported"
+    },
+    "output_includes_reasoning": null,
+    "output_tokens": {
+      "count": null,
+      "missing": "unreported"
+    },
+    "reasoning_tokens": {
+      "count": null,
+      "missing": "unreported"
+    },
+    "source": "unavailable"
+  },
+  "validation": {
+    "reason": "runner_fault",
+    "version": "1.0"
+  }
+}
