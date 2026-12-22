@@ -47,3 +47,9 @@ Record the exact git commit, browser build, GPU and image digests for a cohort. 
 The [runner](benchmark/runner.py), [research broker](benchmark/research.py), [tool interface](benchmark/pilot_tools.py), [GPU capture](benchmark/gpu.py), [Blender export](runner/tools/export.py), [fixtures](runner/fixture) and [record schema](protocol/schema/attempt-v1.json) are public. The [versioning guide](protocol/README.md) explains how future challenges retain their earlier inputs.
 
 The fixtures are synthetic test data. They are never eligible for rankings. Account sign-in, scheduling, unpublished artifacts and moderation stay outside this repository. A mechanical pass alone does not publish an attempt or give it a score.
+
+## License
+
+The [MIT License](LICENSE) covers the original code, prompts, protocol, documentation and synthetic fixtures in this repository. Retain the copyright and license notice when redistributing them.
+
+Third-party dependencies keep their own licenses. This grant excludes the private website, research imagery, generated submissions and benchmark videos. Check each published submission’s rights information before reuse.
