@@ -3,24 +3,27 @@ import argparse
 import sqlite3
 
 from .attempts import record
-from .revisions import ROOT, TRACKS, read_json, verify
+from .revisions import ROOT, TRACKS, read_json, resolve, verify
 from .usage import total_tokens
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=["check", "prompt"])
-    parser.add_argument("--release", default="1.0")
-    parser.add_argument("--city", default="pune")
+    parser.add_argument("--release", default="1.1")
+    parser.add_argument("--city", help="Resolve a catalog slug. Omit for the template.")
     parser.add_argument("--track", choices=TRACKS, default="threejs")
     args = parser.parse_args()
     if args.command == "prompt":
         index = verify(args.release)
+        import sys
+        if not args.city:
+            sys.stdout.buffer.write((ROOT / "releases" / args.release / (args.track + ".txt")).read_bytes())
+            return
         key = f"{args.city}/{args.track}.txt"
         if key not in index["prompts"]:
             parser.error("Unknown city or track")
-        import sys
-        sys.stdout.buffer.write((ROOT / "releases" / args.release / key).read_bytes())
+        sys.stdout.buffer.write(resolve(index["spec"])[key])
         return
     for folder in sorted((ROOT / "releases").iterdir()):
         if folder.is_dir():

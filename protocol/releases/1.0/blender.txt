@@ -1,4 +1,4 @@
-Build a realistic 3D model of a passenger auto-rickshaw that someone who lives in Pune, India, would recognize from an ordinary day on the street.
+Build a realistic 3D model of a passenger auto-rickshaw that someone who lives in {city}, would recognize from an ordinary day on the street.
 
 Research the vehicle yourself using the web. Find multiple independent visual references from the city, including different angles. Choose one plausible example. If the references disagree, use your judgment about which details belong together. Record the source URLs and what you learned from each. No reference photos are supplied.
 
@@ -18,4 +18,4 @@ Deliver the following files in the submission directory.
 
 Before submitting, run the scene, inspect the vehicle from several angles and verify the MP4. Report any checks you could not complete.
 
-Track 1 — Three.js only. Create the vehicle geometry procedurally in Three.js code. Do not use Blender or any other external 3D modeling or mesh generation tool.
+Track 2 — Three.js + Blender. Model the vehicle in Blender, export it as a GLB and load that GLB into Three.js. Include the editable rickshaw.blend with its dependencies packed and the exported scene/rickshaw.glb. Capture the film in Three.js.

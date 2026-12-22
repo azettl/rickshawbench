@@ -11,8 +11,8 @@ from .shape import shapes
 HERE = Path(__file__).parent
 EXAMPLE = read_json(ROOT / "fixtures/blender-qualified.json")
 SOURCES = {
-    "https://side.test/pune": ("fixture-side", b"synthetic side observation"),
-    "https://front.test/pune": ("fixture-front", b"synthetic front observation"),
+    "https://side.test/vehicle": ("fixture-side", b"synthetic side observation"),
+    "https://front.test/vehicle": ("fixture-front", b"synthetic front observation"),
 }
 
 
@@ -32,7 +32,7 @@ class Fixture:
     model = EXAMPLE["model"]
 
     def solve(self, prompt, tools):
-        for url in tools.search("Pune passenger rickshaw"):
+        for url in tools.search("passenger rickshaw"):
             tools.observe(url)
         tools.usage("first", EXAMPLE["usage"])
         parts = shapes()
@@ -58,8 +58,8 @@ Reproduce the two offline films from the repository with `npm run runner:fixture
 Camera and lighting are in scene/scene.js. The black and yellow body uses simple
 primitives to exercise wheels, cabin geometry and glass. It is intentionally stylized.
 Three.js 0.188.0 is bundled with its MIT notice. All research and usage are synthetic.
-Side reference (seat layout) https://side.test/pune
-Front reference (trim) https://front.test/pune
+Side reference (seat layout) https://side.test/vehicle
+Front reference (trim) https://front.test/vehicle
 Decoded frames: """
                 + str(len(probe["frames"]))
                 + "\n"

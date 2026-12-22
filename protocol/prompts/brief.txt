@@ -1,0 +1,1 @@
+Build a realistic 3D model of a passenger auto-rickshaw that someone who lives in {city}, would recognize from an ordinary day on the street.

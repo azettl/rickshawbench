@@ -44,26 +44,39 @@ def component(root: Path, name: str) -> str:
     return text
 
 
-def resolve(spec: dict, root: Path = ROOT) -> dict[str, bytes]:
-    """Only these three instruction blocks reach the model."""
+def templates(spec: dict, root: Path = ROOT) -> dict[str, bytes]:
+    brief = component(root, "brief.txt")
     master = component(root, f"master/{version(spec['master'])}.txt")
     if set(spec["tracks"]) != set(TRACKS) or not spec["cities"]:
         raise ValueError("A ranked release requires both tracks and at least one city")
     files = {}
-    for city, revision in spec["cities"].items():
-        key = f"cities/{slug(city)}/{version(revision)}"
-        meta = read_json(root / "prompts" / f"{key}.json")
-        if (meta["category"] != "passenger-rickshaw" or not meta["city"]
-                or not meta["country"] or not meta["vehicle"]):
-            raise ValueError("Expected a reviewed passenger rickshaw brief")
-        brief = component(root, f"{key}.txt")
-        if any(meta[field] not in brief for field in ("city", "country", "vehicle")):
-            raise ValueError(f"City metadata differs from {key}")
-        for track in TRACKS:
-            rev = version(spec["tracks"][track])
-            tools = component(root, f"tracks/{track}-{rev}.txt")
-            files[f"{city}/{track}.txt"] = "\n".join((brief, master, tools)).encode()
+    for track in TRACKS:
+        rev = version(spec["tracks"][track])
+        tools = component(root, f"tracks/{track}-{rev}.txt")
+        text = "\n".join((brief, master, tools))
+        if text.count("{city}") != 1 or brief.count("{city}") != 1:
+            raise ValueError("Expected one {city} placeholder in the brief")
+        files[f"{track}.txt"] = text.encode()
     return files
+
+
+def place(city: str, revision: str, root: Path = ROOT) -> str:
+    meta = read_json(root / "prompts/cities" / slug(city) / f"{version(revision)}.json")
+    if (meta["category"] != "passenger-rickshaw" or
+            meta["vehicle"] not in component(root, "brief.txt")):
+        raise ValueError("Expected a reviewed passenger rickshaw brief")
+    parts = [meta["city"], meta["country"]]
+    if not all(isinstance(v, str) and v and v == v.strip() and v.isprintable()
+               and not any(c in v for c in "{}") for v in parts):
+        raise ValueError("Invalid city catalog entry")
+    return ", ".join(parts)
+
+
+def resolve(spec: dict, root: Path = ROOT) -> dict[str, bytes]:
+    """Substitute only at delivery. Resolved bytes are checked against the release."""
+    generic = templates(spec, root)
+    return {f"{city}/{file}": text.replace(b"{city}", place(city, rev, root).encode())
+            for city, rev in spec["cities"].items() for file, text in generic.items()}
 
 
 def release_files(spec: dict, root: Path = ROOT) -> dict[str, bytes]:
@@ -78,13 +91,18 @@ def release_files(spec: dict, root: Path = ROOT) -> dict[str, bytes]:
     for track, rev in spec["tracks"].items():
         sources.append(root / f"prompts/tracks/{track}-{rev}.txt")
     for city, rev in spec["cities"].items():
-        for ext in ("json", "txt"):
-            sources.append(root / f"prompts/cities/{city}/{rev}.{ext}")
+        sources.append(root / f"prompts/cities/{city}/{rev}.json")
     index = {
         "spec": spec,
         "inputs": {str(p.relative_to(root)): digest(p.read_bytes()) for p in sources},
         "prompts": {key: digest(data) for key, data in files.items()},
     }
+    # 1.0 and 1.1 were sealed with a digest of the first resolved paragraph.
+    # Recompute the same evidence without maintaining per-city text files.
+    for city, rev in spec["cities"].items():
+        brief = component(root, "brief.txt").replace("{city}", place(city, rev, root))
+        index["inputs"][f"prompts/cities/{city}/{rev}.txt"] = digest(brief.encode())
+    files = templates(spec, root)
     files["index.json"] = encode(index)
     return files
 

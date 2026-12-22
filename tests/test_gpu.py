@@ -4,7 +4,7 @@ import unittest
 from threading import Event
 from benchmark.gpu import GPU
 from benchmark.runner import execute
-from benchmark.revisions import ROOT, digest
+from benchmark.revisions import verify, resolve, digest
 from runner.fixture import MockResearch, Fixture
 from tests.test_runner import job
 
@@ -19,8 +19,10 @@ class MetalCapture(unittest.TestCase):
                 if platform:
                     self.assertEqual(platform, sandbox.platform)
                 platform = sandbox.platform
-                task = (ROOT / f"releases/1.1/pune/{track}.txt").read_bytes()
-                slot = dict(job(sandbox), release="1.1", sha256=digest(task), content=task.decode())
+                spec = verify("1.1")["spec"]
+                city = next(iter(spec["cities"]))
+                task = resolve(spec)[f"{city}/{track}.txt"]
+                slot = dict(job(sandbox), release="1.1", city=city, sha256=digest(task), content=task.decode())
                 result, files = execute(slot, Fixture(), sandbox, MockResearch(), Event())
                 self.assertEqual(result["events"][-1]["state"], "qualified", result["validation"])
                 self.assertEqual("glb" in files, track == "blender")

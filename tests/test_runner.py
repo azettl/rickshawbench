@@ -8,7 +8,9 @@ from zipfile import ZipFile
 
 from benchmark.film import valid_video
 from benchmark.isolation import Budget, Fault, pack, unpack
-from benchmark.revisions import ROOT, encode, read_json
+from benchmark.revisions import ROOT, encode, read_json, resolve, verify
+
+CITY = next(iter(verify("1.0")["spec"]["cities"]))
 from benchmark.runner import Tools, execute, utc
 from benchmark.usage import aggregate, total_tokens
 from runner.fixture import EXAMPLE, Fixture, MockResearch
@@ -62,7 +64,7 @@ class MockSandbox:
 
 
 def job(s):
-    task = (ROOT / f"releases/1.0/pune/{s.track}.txt").read_bytes()
+    task = resolve(verify("1.0")["spec"])[f"{CITY}/{s.track}.txt"]
     from benchmark.revisions import digest
 
     return dict(
@@ -71,7 +73,7 @@ def job(s):
         sha256=digest(task),
         queued=utc(),
         release="1.0",
-        city="pune",
+        city=CITY,
         track=s.track,
         slot="test-slot",
         attempt="test-attempt",
@@ -119,7 +121,7 @@ class Runner(unittest.TestCase):
 
             m, b = self.attempt(track, run)
             self.assertEqual(
-                delivered, [(ROOT / f"releases/1.0/pune/{track}.txt").read_bytes()]
+                delivered, [resolve(verify("1.0")["spec"])[f"{CITY}/{track}.txt"]]
             )
             self.assertEqual(m["events"][-1]["state"], "qualified")
             self.assertEqual(total_tokens(m["usage"]), 9000)

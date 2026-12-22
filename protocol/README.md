@@ -1,12 +1,14 @@
 # Benchmark records
 
-The reviewed Pune prompts are in [Three.js only](releases/1.0/pune/threejs.txt) and [Three.js + Blender](releases/1.0/pune/blender.txt). The [evaluation protocol](policies/1.0.md) covers research, attempts and qualification. The [machine-readable limits](policies/1.0.json) belong to the same policy revision.
+The reviewed templates are in [Three.js only](releases/1.1/threejs.txt) and [Three.js + Blender](releases/1.1/blender.txt). The [evaluation protocol](policies/1.1.md) covers research, attempts and qualification. The [machine-readable limits](policies/1.1.json) belong to the same policy revision.
+
+The catalog supplies the city and country. The same `{city}` template serves every city. The first paragraph and complete task hashes are computed after substitution in memory. In the 1.0 and 1.1 manifests, city-specific text keys refer to those digests, not stored prompt files.
 
 ## Revisions
 
 1. Draft new component files under prompts or policies. An unpublished draft can change and has no voting pool. The first paragraph is the city brief, followed by the shared master and exactly one tool paragraph. Preserve UTF-8, LF line endings and a single final newline. The assembly adds one blank line between components.
 2. Review exact text diffs, source evidence, coverage and tool changes before publication. A release specification records the chosen component IDs, policy ID, UTC timestamp and change note. Use a new revision ID for each changed component. Keep draft files separate from the public index.
-3. Call benchmark.revisions.publish with the approved specification. It writes one new local directory, refusing overwrites, containing the exact prompt files and input and output digests. A repository snapshot is independent of website deployment and job execution. Verify every release before integration. Reject any edit or deletion of previously released files, including changes to their pinned inputs.
+3. Call benchmark.revisions.publish with the approved specification. It writes one new local directory, refusing overwrites, containing generic templates and input and output digests. A repository snapshot is independent of website deployment and job execution. Verify every release before integration. Reject any edit or deletion of previously released files, including changes to their pinned inputs.
 4. Supersede by creating another release. Even a correction to task text gets a new ID and a change note. Correct descriptive errors separately in the changelog. If a revision must be withdrawn, preserve the reason, historical IDs and safe metadata. Never move votes or edit old attempts.
 5. For each publication, compare the previous and current indexes with benchmark.revisions.plan. Shared master, tool or policy changes refresh both tracks for every active city. A local change refreshes only that city in both tracks. Retired cities keep historical records. A newly registered configuration receives its own initial plan. Queueing and agent execution are separate operations.
 

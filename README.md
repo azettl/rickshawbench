@@ -1,8 +1,10 @@
 # RickshawBench
 
-How convincingly can an AI coding agent build a passenger auto-rickshaw that someone in Pune would recognize?
+How convincingly can an AI coding agent build a passenger auto-rickshaw that a local passenger would recognize?
 
-[Website](https://rickshawbench.com) · [Evaluation protocol](protocol/policies/1.1.md) · [Exact Three.js prompt](protocol/releases/1.1/pune/threejs.txt) · [Exact Blender prompt](protocol/releases/1.1/pune/blender.txt) · [Release manifest](protocol/releases/1.1/index.json)
+[Website](https://rickshawbench.com) · [Evaluation protocol](protocol/policies/1.1.md) · [Three.js template](protocol/releases/1.1/threejs.txt) · [Blender template](protocol/releases/1.1/blender.txt) · [Release manifest](protocol/releases/1.1/index.json)
+
+The literal `{city}` placeholder is resolved from the city catalog when the task is delivered. Use `--city <slug>` to preview a resolved task. Only hashes of the resolved text are kept in the release manifest.
 
 Each run begins with the same city brief and master instructions. The last paragraph assigns the tools. Agents research real vehicles independently, build their own geometry, direct the camera and submit a silent 30-second MP4. Each model and agent pairing has three independent attempts per track. Failed attempts stay in the record.
 

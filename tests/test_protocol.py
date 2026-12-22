@@ -20,13 +20,14 @@ def example(track="threejs", status="qualified"):
 class ReleaseTests(unittest.TestCase):
     def setUp(self):
         self.initial = verify("1.0")
+        self.city = next(iter(self.initial["spec"]["cities"]))
 
     def test_exact_approved_prompts(self):
         self.assertEqual(self.initial["prompts"], {
-            "pune/threejs.txt": "02a90070bdbb38f455c0ddea06f819fc136b249b167c7eeb3c4b48ea7fcdcddb",
-            "pune/blender.txt": "02b211466dcd3cc5ee45e7c20dbc903e00a58a596f7b12012fd44d77efb62546",
+            f"{self.city}/threejs.txt": "02a90070bdbb38f455c0ddea06f819fc136b249b167c7eeb3c4b48ea7fcdcddb",
+            f"{self.city}/blender.txt": "02b211466dcd3cc5ee45e7c20dbc903e00a58a596f7b12012fd44d77efb62546",
         })
-        prompts = [(ROOT / f"releases/1.0/pune/{t}.txt").read_text() for t in TRACKS]
+        prompts = [(ROOT / f"releases/1.0/{t}.txt").read_text() for t in TRACKS]
         self.assertEqual(*(p.rsplit("\n\n", 1)[0] for p in prompts))
 
     def test_release_refuses_overwrite_and_detects_source_or_render_drift(self):
@@ -35,7 +36,7 @@ class ReleaseTests(unittest.TestCase):
             shutil.copytree(ROOT, root)
             with self.assertRaises(FileExistsError):
                 publish(self.initial["spec"], root)
-            for name in ("prompts/master/1.0.txt", "releases/1.0/pune/blender.txt",
+            for name in ("prompts/master/1.0.txt", "releases/1.0/blender.txt",
                          "policies/1.0.md", "prompts/tracks/threejs-1.0.txt"):
                 path = root / name
                 original = path.read_bytes()
@@ -43,6 +44,24 @@ class ReleaseTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     verify("1.0", root)
                 path.write_bytes(original)
+
+    def test_catalog_only_city_substitution(self):
+        from benchmark.revisions import resolve, templates
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "protocol"
+            shutil.copytree(ROOT, root)
+            spec = verify("1.1", root)["spec"]
+            meta = root / f"prompts/cities/{self.city}/1.0.json"
+            target = root / "prompts/cities/second/1.0.json"
+            target.parent.mkdir()
+            import json
+            target.write_text(json.dumps(dict(read_json(meta), city="Second City", country="Example")))
+            spec["cities"]["second"] = "1.0"
+            for track in TRACKS:
+                generic = templates(spec, root)[track+".txt"]
+                self.assertEqual(generic.count(b"{city}"), 1)
+                self.assertEqual(resolve(spec, root)[f"second/{track}.txt"],
+                                 generic.replace(b"{city}", b"Second City, Example"))
 
     def test_scope_and_unavailability(self):
         previous = deepcopy(self.initial)
@@ -52,10 +71,10 @@ class ReleaseTests(unittest.TestCase):
         conf = {"active": True, "retired": False}
         self.assertEqual(plan(previous, previous, conf, 3), [])
         new = deepcopy(previous)
-        new["spec"]["cities"]["pune"] = "1.1"
+        new["spec"]["cities"][self.city] = "1.1"
         slots = plan(previous, new, conf, 3)
         self.assertEqual(len(slots), 12)
-        self.assertEqual({s["prompt"]["city"] for s in slots}, {"pune"})
+        self.assertEqual({s["prompt"]["city"] for s in slots}, {self.city})
         self.assertEqual(sum(s["status"] == "unavailable" for s in slots), 6)
         for key in ["master", "policy", "tracks"]:
             new = deepcopy(previous)
@@ -72,7 +91,7 @@ class ReleaseTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "protocol"
             shutil.copytree(ROOT, root)
-            meta = root / "prompts/cities/pune/1.0.json"
+            meta = root / f"prompts/cities/{self.city}/1.0.json"
             meta.write_text(meta.read_text().replace("passenger-rickshaw", "private-car"))
             with self.assertRaises(ValueError):
                 verify("1.0", root)
