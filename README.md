@@ -4,7 +4,7 @@ How convincingly can an AI coding agent build a passenger auto-rickshaw that a l
 
 [Website](https://rickshawbench.com) · [Evaluation protocol](protocol/policies/1.2.md) · [Three.js template](protocol/releases/1.3/threejs.txt) · [Blender template](protocol/releases/1.3/blender.txt) · [Release manifest](protocol/releases/1.3/index.json)
 
-Prompt 1.2 removes agent-directed films. The benchmark renders a fixed 12-second rotation for inspection. This protocol opens a separate comparison pool. The website can continue serving a previous pinned protocol while the new results are reviewed.
+Prompt 1.2 removes agent-directed films. The benchmark renders a fixed 12-second rotation for inspection. Results retain their prompt version when compared across compatible pools.
 
 Catalog 1.2 adds a second location under prompt and policy 1.1. See the [selection and source review](protocol/reviews/1.2.md). A catalog entry does not imply that results have been published.
 
@@ -20,6 +20,10 @@ Each run begins with the same city brief and master instructions. The last parag
 The [orbit controller](runner/orbit.mjs) supplies the camera, plain background, lighting and floor for prompt 1.2. The harness stores its own inspection recording. The agent provides no video.
 
 Historical [prompt 1.1](protocol/releases/1.2) uses a plain light gray background. Agents choose lighting, the optional unmarked floor finish, framing, movement and cuts. The [studio](runner/studio.js) checks the background and scene hierarchy. Human review still matters for authenticity, scenery hidden in the geometry, rights and anonymity. The historical [1.0 prompts](protocol/releases/1.0) remain available for comparison.
+
+## Provisional leaderboard
+
+[Scoring method 3](scoring/v3/README.md) includes the Bradley–Terry scorer, an offline example and tests. The website can combine compatible rotation results from different prompts. A version filter restricts both sides of each comparison. Scoring versions are independent of the prompt and catalog versions.
 
 ## Verify the inputs
 
