@@ -53,3 +53,13 @@ The fixtures are synthetic test data. They are never eligible for rankings. Acco
 The [MIT License](LICENSE) covers the original code, prompts, protocol, documentation and synthetic fixtures in this repository. Retain the copyright and license notice when redistributing them.
 
 Third-party dependencies keep their own licenses. This grant excludes the private website, research imagery, generated submissions and benchmark videos. Check each published submission’s rights information before reuse.
+
+## Publication checks
+
+Run `npm ci --ignore-scripts`, `node --test tests/metrics.mjs` and `uv run --frozen python -m unittest`. The opt-in GPU fixtures require the pinned offline images, Chrome and Apple Metal. Enable them with `RB_GPU_TESTS=1`. No provider is contacted.
+
+The functions in `benchmark.review` inspect an original film in its networkless image, verify source archive paths and scan for credential patterns before measuring a reviewed scene. A scan is only a first pass. An operator must check asset provenance, rights and uncertain cases. A failed or inconclusive export stays out of downloads pending review. These checks do not change the original qualification.
+
+**Measurement version 1.** The orbit-1 studio renders at 960 × 540 with the recorded GPU, browser and Three.js versions. Visible geometry counts submitted triangle ranges by group, respecting indices and instances. Vertex counts include all position entries for every visible instance. Studio counts include the floor. Renderer draw counts include actual passes. Vehicle draws use the same camera with the floor hidden. Eight warmups precede 32 evenly spaced views. Frame time includes camera updates, rendering and a synchronous one-pixel readback. The report gives nearest-rank p10, median and p90. This measures a particular device and driver under local load. Never pool timings across environments or use them for scoring.
+
+The portable file is the original Blender GLB or a binary Three.js export of the procedural vehicle. Both pass through the same reload and inspection path. Compare visible instances, triangles, material counts, bounding box drift (15 mm tolerance) and framing at 32 angles. Flag mean absolute RGB differences above 2.5% of the full scale at any of four views at 240 × 135. GLB viewers may handle lighting, textures and shaders differently. A passing comparison does not imply pixel identity.

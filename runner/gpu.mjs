@@ -6,6 +6,7 @@ import { once } from "node:events";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 const origin = "https://capture.invalid";
+const measuring = process.argv[2] === "measure";
 const probe = process.argv[2] === "probe";
 const browser = await chromium.launch({
 	executablePath:
@@ -61,12 +62,42 @@ try {
 		];
 		if (JSON.parse(file("capture.json")).blender) paths.push("rickshaw.glb");
 		const resources = new Map(paths.map((name) => ["/" + name, file(name)]));
+		if (measuring) {
+			const local = (name) => file(new URL(name, import.meta.url));
+			const studio = local("studio.js").toString();
+			assert(resources.get("/capture.js").equals(local("studio.js")));
+			const setup = studio
+				.slice(0, studio.indexOf("if (recording) await post"))
+				.replace(
+					"await agent.build(ctx);",
+					"await agent.build(ctx); const orbit=inspection(ctx);",
+				)
+				.replaceAll("1920", "960")
+				.replaceAll("1080", "540")
+				.replace("antialias: false", "antialias: true");
+			const script = [
+				local("inspection.js"),
+				local("measure.js"),
+				setup,
+				'await measure(ctx,orbit,report,settings.blender); } main().catch(e=>{console.error(e.message);post("invalid","")});',
+			].join("\n");
+			resources.set("/capture.js", Buffer.from(script));
+			resources.set("/metrics.js", local("metrics.js"));
+			resources.set(
+				"/vendor/exporters/GLTFExporter.js",
+				local("../node_modules/three/examples/jsm/exporters/GLTFExporter.js"),
+			);
+		}
 		const map = resources
 			.get("/index.html")
 			.toString()
 			.match(/<script type="importmap">([^<]+)<\/script>/)[1];
 		const hash = createHash("sha256").update(map).digest("base64");
 		const { promise, resolve, reject } = Promise.withResolvers();
+		if (measuring)
+			page.on("console", (msg) => {
+				if (msg.type() === "error") console.error(msg.text().slice(0, 150));
+			});
 		let inspection = null;
 		const camera = [];
 		ctx.on("page", () => reject(Error("Popup")));
@@ -94,7 +125,7 @@ try {
 						contentType: mime,
 						body: resources.get(p),
 						headers: {
-							"Content-Security-Policy": `default-src 'none'; script-src 'self' 'sha256-${hash}'; style-src 'unsafe-inline'; connect-src 'self'; img-src blob: data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
+							"Content-Security-Policy": `default-src 'none'; script-src 'self' 'sha256-${hash}'; style-src 'unsafe-inline'; connect-src 'self'${measuring ? " blob:" : ""}; img-src blob: data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
 						},
 					});
 					return;
@@ -104,7 +135,23 @@ try {
 					return;
 				}
 				assert.equal(req.method(), "POST");
-				if (p === "/inspect" && !inspection) {
+				if (measuring) {
+					const body = req.postDataBuffer();
+					if (p === "/portable" && !inspection) {
+						assert(
+							body.length < 100_000_000 &&
+								body.toString("ascii", 0, 4) === "glTF",
+						);
+						save("portable.glb", body);
+						inspection = true;
+					} else if (p === "/metrics" && inspection) {
+						assert(body.length < 65536);
+						save("metrics.json", body);
+						await r.fulfill({ status: 204 });
+						resolve();
+						return;
+					} else throw Error("Invalid measurement");
+				} else if (p === "/inspect" && !inspection) {
 					const data = req.postDataJSON();
 					assert(
 						data.meshes > 0 &&
