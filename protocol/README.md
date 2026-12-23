@@ -1,6 +1,6 @@
 # Benchmark records
 
-The reviewed templates are in [Three.js only](releases/1.1/threejs.txt) and [Three.js + Blender](releases/1.1/blender.txt). The [evaluation protocol](policies/1.1.md) covers research, attempts and qualification. The [machine-readable limits](policies/1.1.json) belong to the same policy revision.
+The reviewed templates are in [Three.js only](releases/1.3/threejs.txt) and [Three.js + Blender](releases/1.3/blender.txt). The [evaluation protocol](policies/1.2.md) covers research, attempts and qualification. The [machine-readable limits](policies/1.2.json) belong to the same policy revision.
 
 The catalog supplies the city and country. The same `{city}` template serves every city. The first paragraph and complete task hashes are computed after substitution in memory. In the 1.0 and 1.1 manifests, city-specific text keys refer to those digests, not stored prompt files.
 

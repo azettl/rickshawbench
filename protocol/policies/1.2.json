@@ -1,0 +1,18 @@
+{
+  "repeats": 3,
+  "time_limit_seconds": 3600,
+  "max_infrastructure_replacements": 1,
+  "minimum_independent_sources": 2,
+  "research": "independent-web",
+  "video": {
+    "container": "mp4",
+    "codec": "h264",
+    "width": 960,
+    "height": 540,
+    "frames": 288,
+    "fps": 24,
+    "audio_streams": 0,
+    "max_timestamp_error_frames": 0.5
+  },
+  "capture": "orbit-1"
+}

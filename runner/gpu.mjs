@@ -6,6 +6,9 @@ import { once } from "node:events";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 const origin = "https://capture.invalid";
+import { orbitSource } from "./orbit.mjs";
+const rotation = process.argv[2] === "orbit-1";
+const frames = rotation ? 288 : 900;
 const measuring = process.argv[2] === "measure";
 const probe = process.argv[2] === "probe";
 const browser = await chromium.launch({
@@ -31,7 +34,9 @@ try {
 		serviceWorkers: "block",
 		acceptDownloads: false,
 		offline: true,
-		viewport: { width: 1920, height: 1080 },
+		viewport: rotation
+			? { width: 960, height: 540 }
+			: { width: 1920, height: 1080 },
 	});
 	const page = await ctx.newPage();
 	const gpu = await page.evaluate(() => {
@@ -62,21 +67,27 @@ try {
 		];
 		if (JSON.parse(file("capture.json")).blender) paths.push("rickshaw.glb");
 		const resources = new Map(paths.map((name) => ["/" + name, file(name)]));
+		if (rotation)
+			assert.equal(resources.get("/capture.js").toString(), orbitSource());
 		if (measuring) {
 			const local = (name) => file(new URL(name, import.meta.url));
-			const studio = local("studio.js").toString();
-			assert(resources.get("/capture.js").equals(local("studio.js")));
-			const setup = studio
-				.slice(0, studio.indexOf("if (recording) await post"))
-				.replace(
-					"await agent.build(ctx);",
-					"await agent.build(ctx); const orbit=inspection(ctx);",
-				)
-				.replaceAll("1920", "960")
-				.replaceAll("1080", "540")
-				.replace("antialias: false", "antialias: true");
+			const input = resources.get("/capture.js").toString();
+			const preset = orbitSource();
+			const legacy = input === local("studio.js").toString();
+			assert(legacy || input === preset);
+			const setup = legacy
+				? input
+						.slice(0, input.indexOf("if (recording) await post"))
+						.replace(
+							"await agent.build(ctx);",
+							"await agent.build(ctx); const orbit=inspection(ctx);",
+						)
+						.replaceAll("1920", "960")
+						.replaceAll("1080", "540")
+						.replace("antialias: false", "antialias: true")
+				: preset.slice(0, preset.indexOf("if (recording) await post"));
 			const script = [
-				local("inspection.js"),
+				legacy ? local("inspection.js") : "",
 				local("measure.js"),
 				setup,
 				'await measure(ctx,orbit,report,settings.blender); } main().catch(e=>{console.error(e.message);post("invalid","")});',
@@ -169,7 +180,7 @@ try {
 				} else if (
 					p === "/frame/" + camera.length &&
 					inspection &&
-					camera.length < 900
+					camera.length < frames
 				) {
 					const pose = JSON.parse(url.searchParams.get("pose"));
 					assert(pose.length === 18 && pose.every(Number.isFinite));
@@ -183,7 +194,7 @@ try {
 					);
 					if (!process.stdout.write(b)) await once(process.stdout, "drain");
 					camera.push(pose);
-				} else if (p === "/finish" && camera.length === 900) {
+				} else if (p === "/finish" && camera.length === frames) {
 					save(
 						"film.json",
 						JSON.stringify({
@@ -191,7 +202,8 @@ try {
 							inspection,
 							camera,
 							entry: "scene/index.html",
-							fps: 30,
+							fps: rotation ? 24 : 30,
+							...(rotation ? { preset: "orbit-1" } : {}),
 						}),
 					);
 					await r.fulfill({ status: 204 });

@@ -1,0 +1,20 @@
+Build a realistic 3D model of a passenger auto-rickshaw that someone who lives in {city}, would recognize from an ordinary day on the street.
+
+Research the vehicle yourself using the web. Find multiple independent visual references from the city, including different angles. Choose one plausible example. If the references disagree, use your judgment about which details belong together. Record the source URLs and what you learned from each. No reference photos are supplied.
+
+Build the vehicle from scratch in the assigned track. Make it convincing from every angle, including inside the passenger compartment. Prioritize accurate proportions, construction, materials and signs of everyday use. Let the evidence guide your design.
+
+Present the finished vehicle in a runnable Three.js scene. Keep the vehicle separate from the camera, lights and surroundings so it can also be inspected on its own. Use meters, with +Y up, the front facing −Z and the wheels resting on Y = 0. Put the complete vehicle under a single object named Rickshaw.
+
+Show only the vehicle. Do not add people, scenery, props, floor, lights, camera, animation, overlays, watermarks or anything that identifies the model or agent. The benchmark supplies the same plain light gray studio, lighting, floor and 360-degree inspection for every vehicle.
+
+Work independently. You may inspect and improve your own output within the run budget. Use reference images for observation only. Do not reuse existing vehicle models, downloaded artwork, prior benchmark submissions or game assets. Do not outsource content creation to another generative model or a human.
+
+Deliver the following files in the submission directory.
+
+- scene/ containing the runnable Three.js project, editable source, local assets and pinned dependencies. After setup, it must run without network access.
+- README.md explaining how to run the scene, with your references, key design decisions, third-party dependencies and any known limitations.
+
+Before submitting, run the scene and inspect the vehicle from several angles. Report any checks you could not complete.
+
+Track 2 — Three.js + Blender. Model the vehicle in Blender, export it as a GLB and load that GLB into Three.js. Include the editable rickshaw.blend with its dependencies packed and the exported scene/rickshaw.glb.

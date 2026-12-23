@@ -1,0 +1,34 @@
+{
+  "inputs": {
+    "policies/1.2.json": "cb66f47ebf0d7451a9e0624c50f7bd8c5dc24c0cb9f0c5b25964ce6c74ea4f17",
+    "policies/1.2.md": "4133e8911215148ce061cc3bc3b366b6a0b2d4ea269bbc13332ee08e8aa0ed14",
+    "prompts/cities/bangkok/1.0.json": "de3f9784ddf242e79afc512540057555f44aaf1fbfe4bb7afc096806486b08a7",
+    "prompts/cities/bangkok/1.0.txt": "22e3156d53b7a0ed62ab866dd711c07a755e97b0b617f87a3bd3bc72b15fc82e",
+    "prompts/cities/pune/1.0.json": "b856ca1c2c1b6bba9492a249209e1ba0a22bcce5e4d12e1cc37ddc684e2c1565",
+    "prompts/cities/pune/1.0.txt": "e476415267be4d4adc1a8757af3465d75816a7bd26a385026d416fb7b1713a14",
+    "prompts/master/1.2.txt": "befd84ee8fe5b55a57d5b75e1faac7526e05b7ef090b49297f9503a176b72486",
+    "prompts/tracks/blender-1.1.txt": "b326806a45b0b63f9f6ba9a9e2bbb036de8d1c0d5db67dcdfca66292616da562",
+    "prompts/tracks/threejs-1.0.txt": "c1d9ee9b893f59e79845a65a38974573934271bf0631fc1ff3ed00928ac75378"
+  },
+  "prompts": {
+    "bangkok/blender.txt": "285403a744d532b57ff306b3dcbdf929276cf95f67ff98699fbc47821b04079a",
+    "bangkok/threejs.txt": "72f4bf42d8b57e2b31999b1da5d7a2373335bca59895e786a6a6b9644fae6a18",
+    "pune/blender.txt": "4a9670f63eda8b9c3ca1e5c6d6b73ee29a82c1f5c34cc01b51f8e07efd1cf997",
+    "pune/threejs.txt": "4bf2d13a02bd731d926478a78b695fbc311ea0bb804779293e2dc30fa2a7a98e"
+  },
+  "spec": {
+    "change": "Replace agent-directed films with a shared 360-degree inspection. Start a separate comparison pool.",
+    "cities": {
+      "bangkok": "1.0",
+      "pune": "1.0"
+    },
+    "master": "1.2",
+    "policy": "1.2",
+    "published_at": "2026-12-23T16:14:07Z",
+    "release": "1.3",
+    "tracks": {
+      "blender": "1.1",
+      "threejs": "1.0"
+    }
+  }
+}

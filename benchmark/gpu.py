@@ -40,7 +40,13 @@ class GPU(Sandbox):
 
         # A city-only catalog revision keeps the existing capture policy.
         policy = verify(release)["spec"]["policy"]
-        if policy == "1.1":
+        self.orbit = policy == "1.2"
+        self.encoder = ENCODE
+        if self.orbit:
+            self.runtime["capture.js"] = sp.check_output(
+                ["node", str(ENTRY.parent / "orbit.mjs")], env=browser_env(), timeout=10)
+            self.encoder = ENCODE.replace("-framerate 30", "-framerate 24")
+        elif policy == "1.1":
             self.runtime["capture.js"] = (ENTRY.parent / "studio.js").read_bytes()
         elif policy != "1.0":
             raise ValueError("Unregistered renderer")
@@ -67,9 +73,9 @@ class GPU(Sandbox):
             with (folder / "movie").open("wb") as target:
                 self._record(folder, target, budget)
             report = json.loads((folder / "film.json").read_bytes())
-            if report["platform"] != self.platform or len(report["camera"]) != 900:
+            if report["platform"] != self.platform or len(report["camera"]) != (288 if self.orbit else 900):
                 raise Fault("capture_fault")
-            report.update(encoder=ENCODE)
+            report.update(encoder=self.encoder)
             result = {"film.json": encode(report), "rickshaw.mp4": (folder / "movie").read_bytes()}
             log["outputs"] = {k: digest(v) for k, v in result.items()}
             return result
@@ -79,10 +85,10 @@ class GPU(Sandbox):
                 "--read-only", "--cap-drop=ALL", "--security-opt=no-new-privileges",
                 "--user=65534:65534", "--pids-limit=100", "--memory=2g",
                 "--tmpfs=/tmp:rw,noexec,nosuid,nodev,size=512m,mode=1777",
-                "--entrypoint", "sh", self.image, "-c", ENCODE]
+                "--entrypoint", "sh", self.image, "-c", self.encoder]
         processes = []
         try:
-            render = sp.Popen(["node", str(ENTRY)], cwd=folder, env=browser_env(),
+            render = sp.Popen(["node", str(ENTRY)] + (["orbit-1"] if self.orbit else []), cwd=folder, env=browser_env(),
                               stdin=sp.DEVNULL, stdout=sp.PIPE, stderr=sp.DEVNULL,
                               start_new_session=True)
             processes.append(render)

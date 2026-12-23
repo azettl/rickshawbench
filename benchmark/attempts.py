@@ -34,6 +34,8 @@ def validate(attempt: dict, root: Path = ROOT) -> None:
     if p != provenance(index, p["city"], p["track"]):
         raise ValueError("Prompt provenance does not match the release")
     policy = read_json(root / "policies" / (p["policy"] + ".json"))
+    if policy.get("capture") == "orbit-1" and attempt["validation"]["version"] != "1.2":
+        raise ValueError("Unexpected rotation validator")
     if attempt["repeat"] > policy["repeats"]:
         raise ValueError("Repeat outside the registered plan")
 

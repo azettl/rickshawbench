@@ -2,20 +2,24 @@
 
 How convincingly can an AI coding agent build a passenger auto-rickshaw that a local passenger would recognize?
 
-[Website](https://rickshawbench.com) · [Evaluation protocol](protocol/policies/1.1.md) · [Three.js template](protocol/releases/1.1/threejs.txt) · [Blender template](protocol/releases/1.1/blender.txt) · [Release manifest](protocol/releases/1.2/index.json)
+[Website](https://rickshawbench.com) · [Evaluation protocol](protocol/policies/1.2.md) · [Three.js template](protocol/releases/1.3/threejs.txt) · [Blender template](protocol/releases/1.3/blender.txt) · [Release manifest](protocol/releases/1.3/index.json)
+
+Prompt 1.2 removes agent-directed films. The benchmark renders a fixed 12-second rotation for inspection. This protocol opens a separate comparison pool. The website can continue serving a previous pinned protocol while the new results are reviewed.
 
 Catalog 1.2 adds a second location under prompt and policy 1.1. See the [selection and source review](protocol/reviews/1.2.md). A catalog entry does not imply that results have been published.
 
 The literal `{city}` placeholder is resolved from the city catalog when the task is delivered. Use `--city <slug>` to preview a resolved task. Only hashes of the resolved text are kept in the release manifest.
 
-Each run begins with the same city brief and master instructions. The last paragraph assigns the tools. Agents research real vehicles independently, build their own geometry, direct the camera and submit a silent 30-second MP4. Each model and agent pairing has three independent attempts per track. Failed attempts stay in the record.
+Each run begins with the same city brief and master instructions. The last paragraph assigns the tools. Agents research real vehicles independently, build their own geometry and submit an editable scene and documentation. Each model and agent pairing has three independent attempts per city and track. Failed attempts stay in the record.
 
 | Track | Vehicle | Final capture |
 | --- | --- | --- |
 | Three.js | Procedural geometry in JavaScript | Three.js with GPU acceleration |
 | Three.js + Blender | Packed Blender project exported to GLB | Three.js with GPU acceleration |
 
-Prompt 1.1 uses a plain light gray background. Agents choose lighting, the optional unmarked floor finish, framing, movement and cuts. The [studio](runner/studio.js) checks the background and scene hierarchy. Human review still matters for authenticity, scenery hidden in the geometry, rights and anonymity. The historical [1.0 prompts](protocol/releases/1.0) remain available for comparison.
+The [orbit controller](runner/orbit.mjs) supplies the camera, plain background, lighting and floor for prompt 1.2. The harness stores its own inspection recording. The agent provides no video.
+
+Historical [prompt 1.1](protocol/releases/1.2) uses a plain light gray background. Agents choose lighting, the optional unmarked floor finish, framing, movement and cuts. The [studio](runner/studio.js) checks the background and scene hierarchy. Human review still matters for authenticity, scenery hidden in the geometry, rights and anonymity. The historical [1.0 prompts](protocol/releases/1.0) remain available for comparison.
 
 ## Verify the inputs
 
@@ -25,11 +29,11 @@ Use Python 3.11 or later and uv. These commands exercise synthetic records and p
 uv sync --frozen
 uv run --frozen python -m benchmark check
 uv run --frozen python -m unittest
-uv run --frozen python -m benchmark prompt --release 1.2 --track threejs
-uv run --frozen python -m benchmark prompt --release 1.2 --track blender
+uv run --frozen python -m benchmark prompt --release 1.3 --track threejs
+uv run --frozen python -m benchmark prompt --release 1.3 --track blender
 ```
 
-[Prompt assembly](benchmark/revisions.py) checks the archived text byte for byte. [Attempt validation](benchmark/attempts.py) checks provenance, time limits, required files and usage. [Film validation](benchmark/film.py) checks every decoded frame and presentation timestamp. A valid file has exactly one silent H.264 video stream, 1920 × 1080 pixels and 900 frames at 30 fps. Missing token counts remain unknown.
+[Prompt assembly](benchmark/revisions.py) checks the archived text byte for byte. [Attempt validation](benchmark/attempts.py) checks provenance, time limits, required files and usage. [Film validation](benchmark/film.py) checks every decoded frame and presentation timestamp. For prompt 1.2 the inspection recording has one silent H.264 video stream at 960 × 540 and 288 frames at 24 fps. Each camera pose must match orbit-1. Earlier releases retain their original validation. Missing token counts remain unknown.
 
 ## Rehearse both tracks
 
@@ -39,7 +43,7 @@ Use Node 26, Docker and a dedicated test machine. The Metal rehearsal requires a
 npm ci --ignore-scripts
 sh runner/build.sh
 RB_DOCKER_TESTS=1 uv run --frozen python -m unittest tests.test_runner_docker
-RB_GPU_TESTS=1 uv run --frozen python -m unittest tests.test_gpu
+RB_GPU_TESTS=1 uv run --frozen python -m unittest tests.test_rotation
 ```
 
 Record the exact git commit, browser build, GPU and image digests for a cohort. Chrome updates and rebuilt container images may change results. Reproducing the checks does not guarantee bit-identical pixels across different machines. Keep hardware and software constant within a cohort.

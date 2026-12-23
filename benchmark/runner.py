@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 from jsonschema import Draft202012Validator
 
 from .attempts import INFRA, SCHEMA, validate
-from .film import valid_video
+from .film import valid_video, valid_orbit
 from .isolation import Budget, Fault, pack
 from .revisions import ROOT, digest, encode, provenance, read_json, resolve, verify
 from .usage import aggregate
@@ -155,6 +155,8 @@ class Tools:
         self.submitted = utc()
         self.files["readme"] = readme
         if video is not None:
+            if getattr(self.sandbox, "orbit", False):
+                self.deny()
             self.files["mp4"] = video
         self.budget.check()
 
@@ -181,6 +183,7 @@ class Tools:
                 "scene/index.html",
                 "scene/capture.json",
             )
+            harness = harness or (path == "rickshaw.mp4" and getattr(self.sandbox, "orbit", False))
             entries.append(
                 dict(
                     path=path,
@@ -215,7 +218,12 @@ class Tools:
                 raise Fault("runner_fault") from e
             raise
         self.private.update(probe)
-        if not valid_video(json.loads(probe["probe.json"]), policy["video"]):
+        valid = valid_video(json.loads(probe["probe.json"]), policy["video"])
+        if policy.get("capture") == "orbit-1" and (
+            not valid or not valid_orbit(json.loads(self.private.get("film.json", b"{}")))
+        ):
+            raise Fault("capture_fault")
+        if not valid:
             raise Fault("invalid_video")
         if (
             not self.files.get("readme")
@@ -241,7 +249,8 @@ def execute(job, agent: Agent, sandbox, research: Research, cancel):
     task = resolve(index["spec"])[job["city"] + "/" + job["track"] + ".txt"]
     policy = read_json(ROOT / "policies" / (prompt["policy"] + ".json"))
     if (
-        job["model"] != agent.model
+        bool(getattr(sandbox, "orbit", False)) != (policy.get("capture") == "orbit-1")
+        or job["model"] != agent.model
         or job["track"] != sandbox.track
         or job["sha256"] != prompt["sha256"]
         or job["content"].encode() != task
@@ -298,7 +307,7 @@ def execute(job, agent: Agent, sandbox, research: Research, cancel):
             dict(kind=k, bytes=len(v), sha256=digest(v))
             for k, v in sorted(blobs.items())
         ],
-        validation=dict(version="1.0", reason=reason),
+        validation=dict(version="1.2" if policy.get("capture") == "orbit-1" else "1.0", reason=reason),
         evidence=dict(
             blender_operations=tools.ops,
             research_sources=len(set(tools.sources.values())),

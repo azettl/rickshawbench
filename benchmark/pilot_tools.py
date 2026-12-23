@@ -73,7 +73,7 @@ SCHEMA = [
 ]
 
 
-def schema_for(track):
+def schema_for(track, orbit=False):
     from copy import deepcopy
     schema = deepcopy(SCHEMA)
     capture = next(s for s in schema if s["name"] == "capture")
@@ -96,6 +96,24 @@ def schema_for(track):
             "For chunks use draft=true and append=true after the first chunk. Omit draft on the final call. "
             "A new modeling pass invalidates the previous capture."
         ), ["source"], source="string", draft="boolean", append="boolean", replace="string"))
+    if orbit:
+        capture["description"] = (
+            "Save editable Three.js 0.188.0 scene/scene.js as module text in source without fences. "
+            "Export function build({THREE,root}). Add the static vehicle to the supplied Rickshaw group. "
+            "The harness controls the entire studio and captures a standard 360 degree rotation. "
+            "Do not add lights, floor, camera, environment, animation, frame callbacks or props. "
+            "For chunks use draft=true and append=true after the first chunk. Replace a unique substring "
+            "with replace and source. Omit draft on the final call. Poll inspect until ready. "
+            "The 60 minute budget includes inspection. Local runtime and dependencies are bundled."
+        )
+        if track == "blender":
+            capture["description"] += (
+                " Call model first. The harness loads the exported GLB under root. "
+                "Leave it unchanged and supply export function build() {} as the module."
+            )
+        next(s for s in schema if s["name"] == "inspect")["description"] = (
+            "Check the standard rotation and see six views. Repeat while rendering. Revise as needed."
+        )
     return schema
 
 
@@ -164,7 +182,7 @@ class PilotTools:
             "-i",
             "pipe:0",
             "-vf",
-            "fps=1/5,scale=416:234,tile=2x3",
+            ("fps=1/2" if getattr(t.sandbox, "orbit", False) else "fps=1/5") + ",scale=416:234,tile=2x3",
             "-frames:v",
             "1",
             "-f",
@@ -255,7 +273,7 @@ class PilotTools:
 @contextmanager
 def bridge(tools):
     pilot = PilotTools(tools)
-    schema = schema_for(tools.sandbox.track)
+    schema = schema_for(tools.sandbox.track, getattr(tools.sandbox, "orbit", False))
     path = "/" + secrets.token_urlsafe(32)
 
     class Handler(BaseHTTPRequestHandler):

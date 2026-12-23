@@ -45,6 +45,8 @@ class Fixture:
         source = ("const PARTS=" + json.dumps(parts) + ";\n").encode() + (
             HERE / "scene.js"
         ).read_bytes()
+        if getattr(tools.sandbox, "orbit", False):
+            source = source.split(b"if (!floor)")[0] + b"}"
         tools.capture(source)
         probe = tools.inspect()
         tools.usage("second", EXAMPLE["usage"])
@@ -54,8 +56,7 @@ class Fixture:
 
 Run `python -m http.server 8080 --bind 127.0.0.1` in the extracted source directory.
 Open http://127.0.0.1:8080/scene/ with WebGL 2 enabled.
-Reproduce the two offline films from the repository with `npm run runner:fixture`.
-Camera and lighting are in scene/scene.js. The black and yellow body uses simple
+The scene includes a browser entry point. The black and yellow body uses simple
 primitives to exercise wheels, cabin geometry and glass. It is intentionally stylized.
 Three.js 0.188.0 is bundled with its MIT notice. All research and usage are synthetic.
 Side reference (seat layout) https://side.test/vehicle

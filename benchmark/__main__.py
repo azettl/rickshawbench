@@ -10,7 +10,7 @@ from .usage import total_tokens
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=["check", "prompt"])
-    parser.add_argument("--release", default="1.2")
+    parser.add_argument("--release", default="1.3")
     parser.add_argument("--city", help="Resolve a catalog slug. Omit for the template.")
     parser.add_argument("--track", choices=TRACKS, default="threejs")
     args = parser.parse_args()
