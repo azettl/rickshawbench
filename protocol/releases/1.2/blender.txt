@@ -1,0 +1,21 @@
+Build a realistic 3D model of a passenger auto-rickshaw that someone who lives in {city}, would recognize from an ordinary day on the street.
+
+Research the vehicle yourself using the web. Find multiple independent visual references from the city, including different angles. Choose one plausible example. If the references disagree, use your judgment about which details belong together. Record the source URLs and what you learned from each. No reference photos are supplied.
+
+Build the vehicle from scratch in the assigned track. Make it convincing from every angle, including inside the passenger compartment. Prioritize accurate proportions, construction, materials and signs of everyday use. Let the evidence guide your design.
+
+Present the finished vehicle in a runnable Three.js scene. Keep the vehicle separate from the camera, lights and surroundings so it can also be inspected on its own. Use meters, with +Y up, the front facing −Z and the wheels resting on Y = 0. Put the complete vehicle under a single object named Rickshaw.
+
+Direct a 30-second film of your finished Three.js scene. Give the viewer a clear look at the whole vehicle, the front, sides, rear and interior. Use the supplied plain light gray background. Choose your own lighting, camera movement, framing and edit. You may use one flat, unmarked floor of your choice and natural shadows or reflections. Show only the vehicle and floor. Do not add a location, scenery, props, a horizon graphic or a backdrop image. Do not include people, title cards, interface elements, watermarks or anything that identifies the model or agent. Render the film from the same 3D vehicle you submit.
+
+Work independently. You may inspect and improve your own output within the run budget. Use reference images for observation only. Do not reuse existing vehicle models, downloaded artwork, prior benchmark submissions or game assets. Do not outsource content creation to another generative model or a human.
+
+Deliver the following files in the submission directory.
+
+- scene/ containing the runnable Three.js project, editable source, local assets and pinned dependencies. After setup, it must run without network access.
+- rickshaw.mp4 containing exactly 30 seconds of silent H.264 video at 1920 × 1080 and 30 frames per second, with 900 frames.
+- README.md explaining how to run the scene and reproduce the film, with your references, key design decisions, third-party dependencies and any known limitations.
+
+Before submitting, run the scene, inspect the vehicle from several angles and verify the MP4. Report any checks you could not complete.
+
+Track 2 — Three.js + Blender. Model the vehicle in Blender, export it as a GLB and load that GLB into Three.js. Include the editable rickshaw.blend with its dependencies packed and the exported scene/rickshaw.glb. Capture the film in Three.js.

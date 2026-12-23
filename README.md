@@ -2,7 +2,9 @@
 
 How convincingly can an AI coding agent build a passenger auto-rickshaw that a local passenger would recognize?
 
-[Website](https://rickshawbench.com) · [Evaluation protocol](protocol/policies/1.1.md) · [Three.js template](protocol/releases/1.1/threejs.txt) · [Blender template](protocol/releases/1.1/blender.txt) · [Release manifest](protocol/releases/1.1/index.json)
+[Website](https://rickshawbench.com) · [Evaluation protocol](protocol/policies/1.1.md) · [Three.js template](protocol/releases/1.1/threejs.txt) · [Blender template](protocol/releases/1.1/blender.txt) · [Release manifest](protocol/releases/1.2/index.json)
+
+Catalog 1.2 adds a second location under prompt and policy 1.1. See the [selection and source review](protocol/reviews/1.2.md). A catalog entry does not imply that results have been published.
 
 The literal `{city}` placeholder is resolved from the city catalog when the task is delivered. Use `--city <slug>` to preview a resolved task. Only hashes of the resolved text are kept in the release manifest.
 
@@ -23,8 +25,8 @@ Use Python 3.11 or later and uv. These commands exercise synthetic records and p
 uv sync --frozen
 uv run --frozen python -m benchmark check
 uv run --frozen python -m unittest
-uv run --frozen python -m benchmark prompt --release 1.1 --track threejs
-uv run --frozen python -m benchmark prompt --release 1.1 --track blender
+uv run --frozen python -m benchmark prompt --release 1.2 --track threejs
+uv run --frozen python -m benchmark prompt --release 1.2 --track blender
 ```
 
 [Prompt assembly](benchmark/revisions.py) checks the archived text byte for byte. [Attempt validation](benchmark/attempts.py) checks provenance, time limits, required files and usage. [Film validation](benchmark/film.py) checks every decoded frame and presentation timestamp. A valid file has exactly one silent H.264 video stream, 1920 × 1080 pixels and 900 frames at 30 fps. Missing token counts remain unknown.

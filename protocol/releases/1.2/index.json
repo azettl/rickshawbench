@@ -1,0 +1,34 @@
+{
+  "inputs": {
+    "policies/1.1.json": "493413fab48424effa9b9ea9a19c6a65d49aad5593504ad75f5cd84beb296b36",
+    "policies/1.1.md": "296d2bfb7ab981207161ff67fcf25f31f4b0ddb1ad514393bdcb98aef8fae6c1",
+    "prompts/cities/bangkok/1.0.json": "de3f9784ddf242e79afc512540057555f44aaf1fbfe4bb7afc096806486b08a7",
+    "prompts/cities/bangkok/1.0.txt": "22e3156d53b7a0ed62ab866dd711c07a755e97b0b617f87a3bd3bc72b15fc82e",
+    "prompts/cities/pune/1.0.json": "b856ca1c2c1b6bba9492a249209e1ba0a22bcce5e4d12e1cc37ddc684e2c1565",
+    "prompts/cities/pune/1.0.txt": "e476415267be4d4adc1a8757af3465d75816a7bd26a385026d416fb7b1713a14",
+    "prompts/master/1.1.txt": "4220fcf2903813c9f7166e82d2e736cafb545b7d7f61290ffffea36e10e3eedb",
+    "prompts/tracks/blender-1.0.txt": "967fe9b43563292a9efe297cf6f7188d58699e53e3ed7aac4a11cedc89525a4b",
+    "prompts/tracks/threejs-1.0.txt": "c1d9ee9b893f59e79845a65a38974573934271bf0631fc1ff3ed00928ac75378"
+  },
+  "prompts": {
+    "bangkok/blender.txt": "4e5247a8e70445091906dc580c3aa4990f6b3d048a8836a19d224f5c3001ee4f",
+    "bangkok/threejs.txt": "859963c634b5bd6688150b754ca7fd84e9d6df41edd4198c85dfbfb29fe98d9a",
+    "pune/blender.txt": "25cf343dc8c79543e9d5ee35d463151300c7f260d39bc5bc2e4b9eab8e91e794",
+    "pune/threejs.txt": "65ad7bce01d40ae97a6c7cd6eafd9fe38bf2062de37de2595d3cc7687d691534"
+  },
+  "spec": {
+    "change": "Add one city. The master prompt, tool instructions, scoring policy and existing comparison pools are unchanged.",
+    "cities": {
+      "bangkok": "1.0",
+      "pune": "1.0"
+    },
+    "master": "1.1",
+    "policy": "1.1",
+    "published_at": "2026-12-23T10:38:58Z",
+    "release": "1.2",
+    "tracks": {
+      "blender": "1.0",
+      "threejs": "1.0"
+    }
+  }
+}

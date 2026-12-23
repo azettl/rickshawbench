@@ -13,7 +13,7 @@ import time
 from pathlib import Path
 
 from .isolation import Sandbox, Budget, Fault, LIMIT
-from .revisions import ROOT, digest, encode
+from .revisions import ROOT, digest, encode, verify
 
 ENTRY = ROOT.parent / "runner/gpu.mjs"
 ENCODE = ("ffmpeg -v error -f image2pipe -framerate 30 -c:v mjpeg -i pipe:0 "
@@ -38,9 +38,11 @@ class GPU(Sandbox):
             if self.runtime[path] != (ENTRY.parent / "tools" / path).read_bytes():
                 raise Fault("runner_fault")
 
-        if release == "1.1":
+        # A city-only catalog revision keeps the existing capture policy.
+        policy = verify(release)["spec"]["policy"]
+        if policy == "1.1":
             self.runtime["capture.js"] = (ENTRY.parent / "studio.js").read_bytes()
-        elif release != "1.0":
+        elif policy != "1.0":
             raise ValueError("Unregistered renderer")
         if commit:
             self.environment["harness_commit"] = commit

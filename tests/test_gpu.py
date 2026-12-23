@@ -15,14 +15,14 @@ class MetalCapture(unittest.TestCase):
         platform = None
         for track in ("threejs", "blender"):
             with self.subTest(track=track):
-                sandbox = GPU(track)
+                sandbox = GPU(track, "1.2")
                 if platform:
                     self.assertEqual(platform, sandbox.platform)
                 platform = sandbox.platform
-                spec = verify("1.1")["spec"]
-                city = next(iter(spec["cities"]))
+                spec = verify("1.2")["spec"]
+                city, = set(spec["cities"]) - set(verify("1.1")["spec"]["cities"])
                 task = resolve(spec)[f"{city}/{track}.txt"]
-                slot = dict(job(sandbox), release="1.1", city=city, sha256=digest(task), content=task.decode())
+                slot = dict(job(sandbox), release=spec["release"], city=city, sha256=digest(task), content=task.decode())
                 result, files = execute(slot, Fixture(), sandbox, MockResearch(), Event())
                 self.assertEqual(result["events"][-1]["state"], "qualified", result["validation"])
                 self.assertEqual("glb" in files, track == "blender")
