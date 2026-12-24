@@ -1,6 +1,6 @@
 # RickshawBench scoring method 3
 
-A provisional position describes how visitors rated a fixed set of reviewed rotations against the other eligible configurations in the selected field. A configuration identifies a model snapshot, agent version and settings. Even a position of 1 leaves the established rank empty.
+A provisional position describes how visitors rated a fixed set of reviewed rotations against the other eligible configurations in the selected field. A configuration identifies a model snapshot, coding agent and settings. Even a position of 1 leaves the established rank empty.
 
 ## Run the synthetic example
 
@@ -17,10 +17,11 @@ The example gives Alpha 70.8%, Beta 46.5% and Gamma 32.7%. Each configuration ap
 
 ## Voting seasons
 
-Overall gives each model configuration one row per season. A configuration fixes the model snapshot, agent version and settings. A new major prompt version, such as 2.0, starts a new season with zero votes. Published results and saved standings remain available. A catalog update alone does not reset votes.
+Overall gives each model configuration one row per season. A new major prompt version, such as 2.0, starts a new season with zero votes. Published results and saved standings remain available. A catalog update alone does not reset votes.
 
 Minor updates require an explicit compatibility review. Prompts 1.1 and 1.2 share city briefs, tracks, the orbit-1 inspection and both voting questions. Only 1.1 required an extra film during the hour. The combined score therefore describes voter preferences across those tasks. For a comparison under a single prompt, select that version on both sides.
 
+- **Client updates.** A compatible client release retains the configuration ID when the model snapshot, coding agent, settings and allowed tools remain the same. Check the client identity and tool support before dispatch. Record the exact client version in each attempt. Group by configuration ID for replay, including when a row lists multiple client versions. Keep meaningfully different models, agents and settings separate.
 - **New ballots.** Choose the configuration pair before choosing renders. Switch a returning configuration once the new batch has three reviewed, published decisions for every active city and track. A reviewed failure settles a slot. An interruption does not. Only qualified rotations enter new ballots. A guest’s existing vote limit still applies across compatible versions. An open ballot can finish while both entries remain eligible in the season.
 - **Earlier evidence.** Keep accepted comparisons on their original attempt IDs. Count each comparison once under the original city, track and question. A replacement gets no inherited wins or coverage. Continue to apply moderation and withdrawals.
 - **Coverage.** Check render coverage on the current batch in Overall. A model may temporarily return to collecting votes until each new qualifying render has a scoring vote for each selected question. Earlier eligible votes still count toward the total and per-condition minimums. A version filter checks the selected batch and counts only comparisons where both builds used that version.
