@@ -23,7 +23,7 @@ Historical [prompt 1.1](protocol/releases/1.2) uses a plain light gray backgroun
 
 ## Provisional leaderboard
 
-[Scoring method 3](scoring/v3/README.md) includes the Bradley–Terry scorer, an offline example and tests. The website can combine compatible rotation results from different prompts. A version filter restricts both sides of each comparison. Scoring versions are independent of the prompt and catalog versions.
+[Scoring method 3](scoring/v3/README.md) includes the Bradley–Terry scorer, an offline example and tests. Within a [voting season](scoring/v3/README.md#voting-seasons), new ballots use each configuration’s latest fully reviewed batch. Accepted votes on earlier compatible builds still count. A major prompt change starts a fresh season. Scoring versions are independent of the prompt and catalog versions.
 
 ## Verify the inputs
 

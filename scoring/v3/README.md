@@ -15,20 +15,32 @@ The example gives Alpha 70.8%, Beta 46.5% and Gamma 32.7%. Each configuration ap
 
 [bradley-terry.ts](bradley-terry.ts) contains the website's method 3 estimator and admission logic. Its SHA-256 digest is `534bcd94a27482e1e0fcf6dac279478fbc06103b2c512c9dd5af3c65f44b5723`. [example.mjs](example.mjs) constructs synthetic inputs and calls that function. The package contains no guest data, production ballot exports, server code or anti-abuse rules.
 
+## Voting seasons
+
+Overall gives each model configuration one row per season. A configuration fixes the model snapshot, agent version and settings. A new major prompt version, such as 2.0, starts a new season with zero votes. Published results and saved standings remain available. A catalog update alone does not reset votes.
+
+Minor updates require an explicit compatibility review. Prompts 1.1 and 1.2 share city briefs, tracks, the orbit-1 inspection and both voting questions. Only 1.1 required an extra film during the hour. The combined score therefore describes voter preferences across those tasks. For a comparison under a single prompt, select that version on both sides.
+
+- **New ballots.** Choose the configuration pair before choosing renders. Switch a returning configuration once the new batch has three reviewed, published decisions for every active city and track. A reviewed failure settles a slot. An interruption does not. Only qualified rotations enter new ballots. A guest’s existing vote limit still applies across compatible versions. An open ballot can finish while both entries remain eligible in the season.
+- **Earlier evidence.** Keep accepted comparisons on their original attempt IDs. Count each comparison once under the original city, track and question. A replacement gets no inherited wins or coverage. Continue to apply moderation and withdrawals.
+- **Coverage.** Check render coverage on the current batch in Overall. A model may temporarily return to collecting votes until each new qualifying render has a scoring vote for each selected question. Earlier eligible votes still count toward the total and per-condition minimums. A version filter checks the selected batch and counts only comparisons where both builds used that version.
+
 ## Preparing a replay
 
 Use the method recorded on the snapshot. Methods 1 and 2 used direct comparisons. This package implements method 3 only. Record the scorer commit, snapshot ID, decision cutoff, eligible roster, prompt selection and included cities, tracks and questions. A score table alone cannot reconstruct the comparison network. Exact replay needs the matching aggregate inputs.
 
-The caller supplies clean data to `replay`. Select independent-research results in scope first. The default combines compatible prompt versions. For a single-version filter, restrict both endpoints and the roster before aggregating. A filter may leave too little evidence. Use the same nonempty selection for every argument.
+The caller supplies clean data to `replay`. First select independent-research results in scope. Validate **both** endpoints against all eligible results in the selected season, including earlier builds. Then pass only the slots required for admission to the scorer. For current combined snapshots, exclude slots marked `historyOnly` from the admission input. Keep their validated votes. Snapshots without that marker use every included slot. For a single-version replay, ignore the marker, select that version’s slots and roster, and restrict both vote endpoints to that version before aggregating. A filter may leave too little evidence.
+
+For example, if a configuration has 40 accepted scoring votes from 1.1 and two new ones from 1.2, all 42 can contribute to the combined fit once coverage and opponent requirements are met. Those two new votes alone cannot satisfy the 40-vote minimum on the 1.2 board.
 
 | Input | Meaning |
 | --- | --- |
 | rows | One summary per configuration with ID and snapshot as in the example. |
-| slots | One record per planned attempt. Include configuration, city, track, master prompt version, status and a unique reviewed attempt ID or null. |
+| slots | One record per planned attempt in the admission batch. Include configuration, city, track, master prompt version, status and a unique reviewed attempt ID or null. |
 | votes | Accepted aggregate counts. Include city, track, question, configuration IDs a and b, matching attempt IDs left_id and right_id, choice and positive integer count n. Only compare distinct configurations in the same city and track. Exclude withdrawn endpoints, rejected records and duplicates. |
 | cities, tracks, questions | Arrays of selected IDs. Track IDs are threejs and blender. The questions are realism and preference. Every combination forms a separate condition. |
 
-For each configuration, city, track and included prompt version, require three decided slots and at least one reviewed qualifying render. A failed slot remains in the denominator of the failure rate, measured as failed divided by qualified plus failed. Pending, unavailable and interrupted attempts do not count as failures. No decided attempts means the rate is unavailable. A failed attempt receives no preference points and creates no comparison. Failure rate is reported separately.
+For each configuration, city and track, require three decided slots in the admission batch and at least one reviewed qualifying render. The displayed attempt totals and failure rate include the full selection across versions. A failed slot remains in the denominator of the failure rate, measured as failed divided by qualified plus failed. Pending, unavailable and interrupted attempts do not count as failures. No decided attempts means the rate is unavailable. A failed attempt receives no preference points and creates no comparison. Failure rate is reported separately.
 
 ## Admission and scoring
 
