@@ -82,3 +82,66 @@ test("a collecting newcomer cannot supply the fortieth vote", () => {
 		[1, 2, null],
 	);
 });
+
+test("report the pass that blocked a rating, including cascading exclusions", () => {
+	const field = example();
+	field.tracks = ["threejs"];
+	field.questions = ["realism"];
+	field.rows = ["a", "b", "c", "d", "e"].map((configuration) => ({
+		...field.rows[0],
+		configuration,
+		snapshot: configuration,
+	}));
+	field.slots = field.rows.flatMap(({ configuration }) =>
+		[1, 2, 3].map((i) => ({
+			...field.slots[0],
+			configuration,
+			attempt: configuration + i,
+		})),
+	);
+	field.votes = [];
+	for (const [a, b, count] of [
+		["a", "b", 17],
+		["a", "c", 18],
+		["b", "c", 17],
+		["a", "d", 8],
+		["a", "e", 8],
+		["b", "d", 7],
+		["b", "e", 8],
+		["c", "d", 9],
+		["c", "e", 7],
+		["d", "e", 8],
+	]) {
+		for (let i = 1; i <= 3; i++)
+			field.votes.push({
+				city: "example",
+				track: "threejs",
+				question: "realism",
+				a,
+				b,
+				left_id: a + i,
+				right_id: b + i,
+				n: i === 3 ? count - 2 : 1,
+				choice: "tie",
+			});
+	}
+	const rows = replay(field);
+	assert.deepEqual(
+		rows.map((r) => r.eligibility.votes),
+		[35, 34, 35, 32, 31],
+	);
+	assert.deepEqual(
+		rows.map((r) => r.eligibility.opponents),
+		[2, 2, 2, 4, 4],
+	);
+	for (const r of rows) {
+		assert.equal(r.reason, "votes");
+		assert.equal(r.score, null);
+		assert.equal(r.eligibility.groups[0].votes, r.eligibility.votes);
+	}
+	for (const i of [0, 3, 6]) field.votes[i].n += 3;
+	const ready = replay(field);
+	assert.equal(ready.filter((r) => r.position).length, 3);
+	for (const r of ready.filter((r) => r.position))
+		assert.equal(r.eligibility.votes, r.used);
+});

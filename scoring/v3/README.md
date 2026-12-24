@@ -56,3 +56,13 @@ For each configuration, city and track, require three decided slots in the admis
 For each condition, propagate the inverse penalized information matrix through the logit of the equal-opponent mean using the delta method. Transform the logit plus and minus 1.96 standard errors back to shares. Average the lower and upper endpoints separately across conditions.
 
 These ranges are illustrative. They have no guaranteed 95% coverage across models, filters or repeated visits to the board. Repeated participation, audience changes and coordinated preferences can move the order without obvious warning. Three renders also limit generalization to future attempts. Neither non-overlapping ranges nor a high vote count establish a winner. Method 3 assigns no established rank range.
+
+### Reading a collecting row
+
+The vote column can include comparisons with models still collecting votes. The
+`eligibility` field records the scoring vote count, number of other candidates
+and per-group votes and unseen renders at the last pass that considered this
+model. It is null if the attempt plan was incomplete. A model removed on an
+early pass retains that pass’s counts. Its comparisons remain in the snapshot
+and can count again when its opponents qualify. Only a fitted row has votes
+`used` for a score. These diagnostics do not change admission or the fit.

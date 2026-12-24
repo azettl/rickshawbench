@@ -102,8 +102,16 @@ class GPU(Sandbox):
                     raise Fault("capture_fault")
                 time.sleep(0.1)
             budget.check()
-            if render.returncode == 65:
-                raise Fault("invalid_scene")
+            hints = {
+                81: "Keep the loaded Blender export unchanged under Rickshaw.",
+                82: "The exported object or primitive count differs from the loaded vehicle.",
+                83: "The loaded materials or bounds differ from the Blender export.",
+                84: "Use positive dimensions in metres and place the lowest point on Y=0.",
+            }
+            if render.returncode in hints or render.returncode == 65:
+                fault = Fault("invalid_scene")
+                fault.hint = hints.get(render.returncode)
+                raise fault
             if render.returncode or encoder.returncode or not 0 < target.tell() <= LIMIT:
                 raise Fault("capture_fault")
         finally:

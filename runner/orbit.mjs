@@ -1,5 +1,5 @@
 // Bundle the existing inspection preset into a standalone, offline scene.
-// Keep archived prompt 1.1's studio byte-identical.
+// Both capture modes use the same Blender export checks.
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { pathToFileURL } from "node:url";

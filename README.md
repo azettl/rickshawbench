@@ -73,3 +73,15 @@ The functions in `benchmark.review` inspect an original film in its networkless 
 **Measurement version 1.** The orbit-1 studio renders at 960 × 540 with the recorded GPU, browser and Three.js versions. Visible geometry counts submitted triangle ranges by group, respecting indices and instances. Vertex counts include all position entries for every visible instance. Studio counts include the floor. Renderer draw counts include actual passes. Vehicle draws use the same camera with the floor hidden. Eight warmups precede 32 evenly spaced views. Frame time includes camera updates, rendering and a synchronous one-pixel readback. The report gives nearest-rank p10, median and p90. This measures a particular device and driver under local load. Never pool timings across environments or use them for scoring.
 
 The portable file is the original Blender GLB or a binary Three.js export of the procedural vehicle. Both pass through the same reload and inspection path. Compare visible instances, triangles, material counts, bounding box drift (15 mm tolerance) and framing at 32 angles. Flag mean absolute RGB differences above 2.5% of the full scale at any of four views at 240 × 135. GLB viewers may handle lighting, textures and shaders differently. A passing comparison does not imply pixel identity.
+
+### Blender export validation
+
+One Blender mesh object can produce several Three.js meshes when materials
+split it into primitives. The GPU studio checks object counts against nodes
+in the selected glTF scene, verifies the loaded primitives, then checks the
+vehicle after the build hook. Material and bounds checks still apply.
+This correction changes validation only. The prompt, capture preset and
+time budget stay the same. Archived attempts retain their original commit.
+Run `node --test tests/export-guard.test.mjs scoring/v3/scoring.test.mjs`
+after installing the locked npm dependencies to exercise both studios and
+the eligibility examples offline.

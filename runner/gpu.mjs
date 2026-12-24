@@ -29,6 +29,7 @@ const browser = await chromium.launch({
 	],
 });
 let invalid = false;
+let sceneError = 65;
 try {
 	const ctx = await browser.newContext({
 		serviceWorkers: "block",
@@ -146,6 +147,17 @@ try {
 					return;
 				}
 				assert.equal(req.method(), "POST");
+				if (p === "/invalid" && !measuring) {
+					const code = new Map([
+						["GLB changed", 81],
+						["GLB object count", 82],
+						["GLB primitive count", 82],
+						["GLB mismatch", 83],
+						["invalid vehicle bounds", 84],
+					]).get(req.postData());
+					sceneError = code ?? 65;
+					throw Error("Invalid scene");
+				}
 				if (measuring) {
 					const body = req.postDataBuffer();
 					if (p === "/portable" && !inspection) {
@@ -223,7 +235,7 @@ try {
 		]);
 	}
 } catch {
-	process.exitCode = invalid ? 65 : 70;
+	process.exitCode = invalid ? sceneError : 70;
 } finally {
 	await browser.close();
 }

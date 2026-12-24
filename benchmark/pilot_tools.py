@@ -133,6 +133,8 @@ class PilotTools:
             self.result = self.tools.capture(self.source.encode())
         except Fault as e:
             self.error = str(e)
+            if getattr(e, "hint", None):
+                self.error += ". " + e.hint
         except Exception:
             self.error = "runner_fault"
 

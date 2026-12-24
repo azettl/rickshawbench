@@ -137,6 +137,22 @@ export function provisional<T extends Summary>(
 		),
 	);
 	const reasons = new Map<string, Reason>();
+	// Freeze evidence at the pass where each model left the field. A later
+	// pass can be empty, which would otherwise hide the actual shortfall.
+	const checks = new Map<
+		string,
+		{
+			votes: number;
+			opponents: number;
+			groups: {
+				city: string;
+				track: string;
+				question: string;
+				votes: number;
+				unseen: number;
+			}[];
+		}
+	>();
 	const completed = new Map<string, Entry[]>();
 	for (const { configuration: id } of rows) {
 		const entries = slots.filter((s) => s.configuration === id);
@@ -186,6 +202,19 @@ export function provisional<T extends Summary>(
 				seen.add(key(v.a === id ? v.left_id : v.right_id, v.question));
 				total += v.n;
 			}
+			const groups = conditions.map(({ city, track, question, id: group }) => ({
+				city,
+				track,
+				question,
+				votes: counts.get(group) ?? 0,
+				unseen: (completed.get(id) ?? []).filter(
+					(slot) =>
+						slot.city === city &&
+						slot.track === track &&
+						!seen.has(key(slot.attempt as string, question)),
+				).length,
+			}));
+			checks.set(id, { votes: total, opponents: models.length - 1, groups });
 			if (total < admission.votes)
 				reasons.set(id, models.length === 1 ? "opponents" : "votes");
 			else if (
@@ -261,6 +290,7 @@ export function provisional<T extends Summary>(
 			provisional: true,
 			position: null as number | null,
 			reason: reasons.get(row.configuration) ?? null,
+			eligibility: checks.get(row.configuration) ?? null,
 			score: e?.score ?? null,
 			low: e?.low ?? null,
 			high: e?.high ?? null,

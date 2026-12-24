@@ -6,6 +6,71 @@ const post = async (path, body) => {
 	if (!response.ok) throw Error(path);
 };
 
+// A Blender mesh object becomes one glTF node, but GLTFLoader can attach
+// several meshes to that node (one per material primitive). Check both levels
+// before handing the loaded object to the submission.
+function guardExport(root, gltf, settings) {
+	const doc = gltf.parser.json;
+	let objects = 0,
+		primitives = 0;
+	function visit(index) {
+		const node = doc.nodes[index];
+		if (node.mesh !== undefined) {
+			objects++;
+			primitives += doc.meshes[node.mesh].primitives.length;
+		}
+		for (const child of node.children ?? []) visit(child);
+	}
+	for (const index of doc.scenes[doc.scene ?? 0].nodes) visit(index);
+	if (objects !== settings.meshes) throw Error("GLB object count");
+	root.updateMatrixWorld(true);
+	const expected = new Map();
+	const arrays = new Map();
+	root.traverse((obj) => {
+		if (!obj.isMesh) return;
+		const { geometry, material, parent } = obj;
+		const { position } = geometry.attributes;
+		const index = geometry.index;
+		for (const attr of [position, index]) {
+			if (attr && !arrays.has(attr.array))
+				arrays.set(attr.array, attr.array.slice());
+		}
+		expected.set(obj, {
+			geometry,
+			material,
+			parent,
+			position,
+			index,
+			matrix: obj.matrixWorld.clone(),
+			visible: obj.visible,
+		});
+	});
+	if (expected.size !== primitives) throw Error("GLB primitive count");
+	return () => {
+		let seen = 0;
+		root.traverse((obj) => {
+			if (!obj.isMesh) return;
+			const original = expected.get(obj);
+			if (
+				!original ||
+				obj.parent !== original.parent ||
+				obj.geometry !== original.geometry ||
+				obj.material !== original.material ||
+				obj.geometry.attributes.position !== original.position ||
+				obj.geometry.index !== original.index ||
+				obj.visible !== original.visible ||
+				!obj.matrixWorld.equals(original.matrix)
+			)
+				throw Error("GLB changed");
+			seen++;
+		});
+		if (seen !== primitives) throw Error("GLB changed");
+		for (const [array, copy] of arrays)
+			if (array.length !== copy.length || copy.some((v, i) => array[i] !== v))
+				throw Error("GLB changed");
+	};
+}
+
 async function main() {
 	const settings = await (await fetch("./capture.json")).json();
 	const recording = new URL(location.href).searchParams.has("record");
@@ -20,11 +85,12 @@ async function main() {
 	const root = new THREE.Group();
 	root.name = "Rickshaw";
 	scene.add(root);
-	let exported;
+	let exported, verifyExport;
 	if (settings.blender) {
 		const gltf = await new GLTFLoader().loadAsync("./rickshaw.glb");
 		exported = gltf.scene;
 		root.add(exported);
+		verifyExport = guardExport(root, gltf, settings);
 	}
 	const agent = await import("./scene.js");
 	// The agent controls lights, floor material and camera. Keep the background
@@ -89,6 +155,7 @@ async function main() {
 	)
 		throw Error("root");
 	root.updateMatrixWorld(true);
+	verifyExport?.();
 	let meshes = 0;
 	const materials = new Set();
 	root.traverse((obj) => {
@@ -117,8 +184,7 @@ async function main() {
 		throw Error("invalid vehicle bounds");
 	if (
 		settings.blender &&
-		(meshes !== settings.meshes ||
-			materials.size < settings.materials ||
+		(materials.size < settings.materials ||
 			bounds.some((v, i) => Math.abs(v - settings.bounds[i]) > 0.015))
 	)
 		throw Error("GLB mismatch");
@@ -158,5 +224,17 @@ async function main() {
 }
 main().catch(async (err) => {
 	console.error(err);
-	if (location.search.includes("record")) await post("invalid", "");
+	if (location.search.includes("record"))
+		await post(
+			"invalid",
+			[
+				"GLB changed",
+				"GLB object count",
+				"GLB primitive count",
+				"GLB mismatch",
+				"invalid vehicle bounds",
+			].includes(err?.message)
+				? err.message
+				: "",
+		);
 });
