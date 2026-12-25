@@ -7,6 +7,11 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 const origin = "https://capture.invalid";
 import { orbitSource } from "./orbit.mjs";
+// GLTFLoader uses local blob URLs for images embedded in Blender exports.
+function capturePolicy(hash, embeddedImages) {
+	return `default-src 'none'; script-src 'self' 'sha256-${hash}'; style-src 'unsafe-inline'; connect-src 'self'${embeddedImages ? " blob:" : ""}; img-src blob: data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`;
+}
+
 const rotation = process.argv[2] === "orbit-1";
 const frames = rotation ? 288 : 900;
 const measuring = process.argv[2] === "measure";
@@ -66,7 +71,8 @@ try {
 			"vendor/utils/SkeletonUtils.js",
 			"vendor/utils/BufferGeometryUtils.js",
 		];
-		if (JSON.parse(file("capture.json")).blender) paths.push("rickshaw.glb");
+		const blender = JSON.parse(file("capture.json")).blender === true;
+		if (blender) paths.push("rickshaw.glb");
 		const resources = new Map(paths.map((name) => ["/" + name, file(name)]));
 		if (rotation)
 			assert.equal(resources.get("/capture.js").toString(), orbitSource());
@@ -110,6 +116,13 @@ try {
 			page.on("console", (msg) => {
 				if (msg.type() === "error") console.error(msg.text().slice(0, 150));
 			});
+		if (blender)
+			page.on("console", (msg) => {
+				if (msg.type() === "error" && msg.text().startsWith("THREE.GLTFLoader: Couldn't load texture")) {
+					invalid = false;
+					reject(Error("Incomplete embedded material"));
+				}
+			});
 		let inspection = null;
 		const camera = [];
 		ctx.on("page", () => reject(Error("Popup")));
@@ -137,7 +150,7 @@ try {
 						contentType: mime,
 						body: resources.get(p),
 						headers: {
-							"Content-Security-Policy": `default-src 'none'; script-src 'self' 'sha256-${hash}'; style-src 'unsafe-inline'; connect-src 'self'${measuring ? " blob:" : ""}; img-src blob: data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
+							"Content-Security-Policy": capturePolicy(hash, measuring || blender),
 						},
 					});
 					return;
