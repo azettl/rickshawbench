@@ -273,7 +273,8 @@ class PilotTools:
 
 
 @contextmanager
-def bridge(tools):
+def bridge(tools, *, image_first=False):
+    """Optionally place inline images before metadata for multimodal clients."""
     pilot = PilotTools(tools)
     schema = schema_for(tools.sandbox.track, getattr(tools.sandbox, "orbit", False))
     path = "/" + secrets.token_urlsafe(32)
@@ -323,9 +324,10 @@ def bridge(tools):
                     flush=True,
                 )
                 try:
-                    reply["result"] = {
-                        "content": pilot.call(name, params.get("arguments", {}))
-                    }
+                    content = pilot.call(name, params.get("arguments", {}))
+                    if image_first and name in ("observe", "inspect"):
+                        content = sorted(content, key=lambda block: block["type"] != "image")
+                    reply["result"] = {"content": content}
                     if name != "submit":
                         remaining = max(0, int(tools.budget.seconds - (time.monotonic() - tools.budget.started)))
                         reply["result"]["content"].append(text(dict(seconds_left=remaining)))
